@@ -2,7 +2,7 @@
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: LiquidGlassBar-debug-apk
           path: "**/*.apk"
