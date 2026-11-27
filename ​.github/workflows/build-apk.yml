@@ -1,8 +1,12 @@
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: LiquidGlassBar-debug-apk
           path: "**/*.apk"
+          if-no-files-found: error
