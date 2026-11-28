@@ -1,35 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lõi kính rất trong để nhìn xuyên qua như mặt nước -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#CCFFFFFF"
-                android:centerColor="#80E8F8FF"
-                android:endColor="#73B3E5FC" />
+                android:startColor="#26FFFFFF"
+                android:centerColor="#0DFFFFFF"
+                android:endColor="#247CE5FF" />
             <corners android:radius="26dp" />
             <stroke
                 android:width="1.5dp"
-                android:color="#F5FFFFFF" />
+                android:color="#E6FFFFFF" />
         </shape>
     </item>
 
+    <!-- Đường viền phụ ánh nước xanh băng bên trong -->
     <item
-        android:bottom="24dp"
-        android:left="2dp"
-        android:right="2dp"
+        android:bottom="1.5dp"
+        android:left="1.5dp"
+        android:right="1.5dp"
+        android:top="1.5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <corners android:radius="24.5dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#66DDF7FF" />
+        </shape>
+    </item>
+
+    <!-- Vệt bóng sáng phản chiếu ở mép trên -->
+    <item
+        android:bottom="34dp"
+        android:left="14dp"
+        android:right="14dp"
         android:top="1dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#8CFFFFFF"
+                android:startColor="#B3FFFFFF"
                 android:endColor="#00FFFFFF" />
-            <corners
-                android:topLeftRadius="25dp"
-                android:topRightRadius="25dp"
-                android:bottomLeftRadius="10dp"
-                android:bottomRightRadius="10dp" />
+            <corners android:radius="20dp" />
         </shape>
     </item>
 
