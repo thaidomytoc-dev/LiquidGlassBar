@@ -66,6 +66,7 @@ public class FloatingGlassService extends Service {
             private int initialY;
             private float initialTouchX;
             private float initialTouchY;
+            private boolean isDragging = false;
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
@@ -75,19 +76,41 @@ public class FloatingGlassService extends Service {
                         initialY = params.y;
                         initialTouchX = event.getRawX();
                         initialTouchY = event.getRawY();
+                        isDragging = false;
+                        v.animate().scaleX(0.96f).scaleY(0.96f).alpha(0.92f).setDuration(80).start();
                         return true;
+
                     case MotionEvent.ACTION_MOVE:
-                        int dx = (int) (event.getRawX() - initialTouchX);
-                        int dy = (int) (event.getRawY() - initialTouchY);
-                        params.x = Math.max(0, initialX + dx);
-                        params.y = Math.max(0, initialY - dy);
-                        if (isAdded && floatingView != null) {
-                            windowManager.updateViewLayout(floatingView, params);
+                        float rawDx = event.getRawX() - initialTouchX;
+                        float rawDy = event.getRawY() - initialTouchY;
+                        if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) {
+                            isDragging = true;
+                        }
+                        if (isDragging) {
+                            params.x = Math.max(0, initialX + (int) rawDx);
+                            params.y = Math.max(0, initialY - (int) rawDy);
+                            if (isAdded && floatingView != null) {
+                                windowManager.updateViewLayout(floatingView, params);
+                            }
+                        }
+                        return true;
+
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        v.animate().scaleX(1.0f).scaleY(1.0f).alpha(1.0f).setDuration(120).start();
+                        if (!isDragging) {
+                            v.performClick();
                         }
                         return true;
                 }
                 return false;
             }
+        });
+
+        floatingView.setOnClickListener(v -> {
+            v.animate().scaleX(1.05f).scaleY(1.05f).setDuration(90)
+                    .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(110).start())
+                    .start();
         });
 
         Button btnClose = floatingView.findViewById(R.id.btn_close_bar);
