@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/floating_container"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_liquid_glass"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:elevation="8dp">
+
+    <TextView
+        android:id="@+id/tv_glass_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Liquid Glass"
+        android:textColor="#111827"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:paddingEnd="10dp" />
+
+    <Button
+        android:id="@+id/btn_close_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:minWidth="0dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="Close"
+        android:textAllCaps="false"
+        android:textSize="12sp" />
+
+</LinearLayout>
