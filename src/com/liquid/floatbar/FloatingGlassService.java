@@ -5,8 +5,11 @@ import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +17,7 @@ import android.view.WindowManager;
 import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.liquid.floatbar.R;
 
@@ -25,6 +29,9 @@ public class FloatingGlassService extends Service {
     private WindowManager.LayoutParams params;
     private boolean isAdded = false;
     private int currentIndex = 4;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable restoreBarRunnable = this::showBarAgain;
 
     private final int[] tabIds = {
             R.id.tab_home,
@@ -83,6 +90,7 @@ public class FloatingGlassService extends Service {
                 tab.setOnClickListener(v -> {
                     currentIndex = targetIdx;
                     slideToIndex(targetIdx, true);
+                    triggerAutoTapForIndex(targetIdx);
                 });
             }
         }
@@ -99,6 +107,45 @@ public class FloatingGlassService extends Service {
         } catch (Exception e) {
             e.printStackTrace();
             stopSelf();
+        }
+    }
+
+    private void triggerAutoTapForIndex(int index) {
+        if (!GlassClickAccessibilityService.isConnected()) {
+            Toast.makeText(
+                    this,
+                    "Hãy bật Trợ năng cho LiquidGlassBar để tự nhấn",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int screenW = metrics.widthPixels;
+        int screenH = metrics.heightPixels;
+
+        // Chia 5 cột ngang (0..4) và đặt điểm chạm ở vùng thanh điều hướng dưới
+        float colWidth = screenW / 5f;
+        float tapX = (index + 0.5f) * colWidth;
+        float tapY = screenH - dpToPx(36);
+
+        handler.removeCallbacks(restoreBarRunnable);
+        if (floatingView != null) {
+            floatingView.setVisibility(View.INVISIBLE);
+        }
+
+        handler.postDelayed(() -> {
+            GlassClickAccessibilityService.dispatchTapAt(tapX, tapY);
+            handler.postDelayed(restoreBarRunnable, 900);
+        }, 120);
+    }
+
+    private void showBarAgain() {
+        if (floatingView != null && isAdded) {
+            floatingView.setVisibility(View.VISIBLE);
+            floatingView.setAlpha(1f);
+            floatingView.setTranslationY(0f);
+            floatingView.post(() -> slideToIndex(currentIndex, false));
         }
     }
 
@@ -125,12 +172,12 @@ public class FloatingGlassService extends Service {
                     .translationX(desiredTranslationX)
                     .scaleX(1.06f)
                     .scaleY(1.05f)
-                    .setDuration(220)
+                    .setDuration(200)
                     .setInterpolator(new OvershootInterpolator(1.05f))
                     .withEndAction(() -> glassSlider.animate()
                             .scaleX(1.0f)
                             .scaleY(1.0f)
-                            .setDuration(110)
+                            .setDuration(100)
                             .start())
                     .start();
         } else {
@@ -149,6 +196,7 @@ public class FloatingGlassService extends Service {
 
     @Override
     public void onDestroy() {
+        handler.removeCallbacks(restoreBarRunnable);
         super.onDestroy();
         if (isAdded && floatingView != null && windowManager != null) {
             try {
