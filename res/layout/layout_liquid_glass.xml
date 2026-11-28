@@ -29,8 +29,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
             android:text="Home"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -42,8 +46,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
             android:text="Shop"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -55,8 +63,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
             android:text="+"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -68,8 +80,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
             android:text="Inbox"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -81,8 +97,12 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
             android:text="Profile"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -97,7 +117,7 @@
             android:padding="0dp"
             android:text="✕"
             android:textAllCaps="false"
-            android:textColor="#0B132B"
+            android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold" />
 
