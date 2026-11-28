@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Thanh kính nền dài trải ngang -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#B3FFFFFF"
-                android:centerColor="#73E6F7FF"
-                android:endColor="#66BCE8FF" />
+                android:startColor="#CCFFFFFF"
+                android:centerColor="#80E8F8FF"
+                android:endColor="#73B3E5FC" />
             <corners android:radius="26dp" />
             <stroke
                 android:width="1.5dp"
-                android:color="#F2FFFFFF" />
+                android:color="#F5FFFFFF" />
         </shape>
     </item>
 
-    <!-- Ánh sáng phản chiếu nhẹ phía trên -->
     <item
         android:bottom="24dp"
         android:left="2dp"
@@ -25,7 +23,7 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#80FFFFFF"
+                android:startColor="#8CFFFFFF"
                 android:endColor="#00FFFFFF" />
             <corners
                 android:topLeftRadius="25dp"
