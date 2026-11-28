@@ -1,14 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#80FFFFFF" />
-    <stroke
-        android:width="1.5dp"
-        android:color="#CCFFFFFF" />
-    <corners android:radius="28dp" />
-    <padding
-        android:left="14dp"
-        android:top="8dp"
-        android:right="14dp"
-        android:bottom="8dp" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lớp bóng mờ & ánh kính chuyển sắc -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#99FFFFFF"
+                android:centerColor="#4DEAF8FF"
+                android:endColor="#33A8D8FF" />
+            <corners android:radius="30dp" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#E6FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Lớp ánh sáng phản chiếu nhẹ ở nửa trên -->
+    <item
+        android:bottom="16dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="1dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#73FFFFFF"
+                android:endColor="#00FFFFFF" />
+            <corners
+                android:topLeftRadius="28dp"
+                android:topRightRadius="28dp"
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp" />
+        </shape>
+    </item>
+
+</layer-list>
