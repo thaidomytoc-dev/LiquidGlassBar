@@ -9,10 +9,11 @@ import android.os.IBinder;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
+import android.widget.TextView;
 
 import com.liquid.floatbar.R;
 
@@ -20,6 +21,7 @@ public class FloatingGlassService extends Service {
 
     private WindowManager windowManager;
     private View floatingView;
+    private View glassSlider;
     private WindowManager.LayoutParams params;
     private boolean isAdded = false;
 
@@ -44,74 +46,29 @@ public class FloatingGlassService extends Service {
         }
 
         floatingView = LayoutInflater.from(this).inflate(R.layout.layout_liquid_glass, null);
+        glassSlider = floatingView.findViewById(R.id.glass_slider);
 
         int layoutType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
         params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 layoutType,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT
         );
 
-        params.gravity = Gravity.BOTTOM | Gravity.START;
-        params.x = 60;
-        params.y = 140;
+        params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        params.x = 0;
+        params.y = 12;
 
-        floatingView.setOnTouchListener(new View.OnTouchListener() {
-            private int initialX;
-            private int initialY;
-            private float initialTouchX;
-            private float initialTouchY;
-            private boolean isDragging = false;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        initialX = params.x;
-                        initialY = params.y;
-                        initialTouchX = event.getRawX();
-                        initialTouchY = event.getRawY();
-                        isDragging = false;
-                        v.animate().scaleX(0.96f).scaleY(0.96f).alpha(0.92f).setDuration(80).start();
-                        return true;
-
-                    case MotionEvent.ACTION_MOVE:
-                        float rawDx = event.getRawX() - initialTouchX;
-                        float rawDy = event.getRawY() - initialTouchY;
-                        if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) {
-                            isDragging = true;
-                        }
-                        if (isDragging) {
-                            params.x = Math.max(0, initialX + (int) rawDx);
-                            params.y = Math.max(0, initialY - (int) rawDy);
-                            if (isAdded && floatingView != null) {
-                                windowManager.updateViewLayout(floatingView, params);
-                            }
-                        }
-                        return true;
-
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        v.animate().scaleX(1.0f).scaleY(1.0f).alpha(1.0f).setDuration(120).start();
-                        if (!isDragging) {
-                            v.performClick();
-                        }
-                        return true;
-                }
-                return false;
-            }
-        });
-
-        floatingView.setOnClickListener(v -> {
-            v.animate().scaleX(1.05f).scaleY(1.05f).setDuration(90)
-                    .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(110).start())
-                    .start();
-        });
+        bindTab(floatingView.findViewById(R.id.tab_home), 0);
+        bindTab(floatingView.findViewById(R.id.tab_shop), 1);
+        bindTab(floatingView.findViewById(R.id.tab_plus), 2);
+        bindTab(floatingView.findViewById(R.id.tab_inbox), 3);
+        bindTab(floatingView.findViewById(R.id.tab_profile), 4);
 
         Button btnClose = floatingView.findViewById(R.id.btn_close_bar);
         if (btnClose != null) {
@@ -121,9 +78,45 @@ public class FloatingGlassService extends Service {
         try {
             windowManager.addView(floatingView, params);
             isAdded = true;
+            floatingView.post(() -> slideToIndex(4, false));
         } catch (Exception e) {
             e.printStackTrace();
             stopSelf();
+        }
+    }
+
+    private void bindTab(TextView tab, int index) {
+        if (tab == null) {
+            return;
+        }
+        tab.setOnClickListener(v -> slideToIndex(index, true));
+    }
+
+    private void slideToIndex(int index, boolean animate) {
+        if (floatingView == null || glassSlider == null) {
+            return;
+        }
+        int totalWidth = floatingView.getWidth() - floatingView.getPaddingLeft() - floatingView.getPaddingRight();
+        if (totalWidth <= 0) {
+            return;
+        }
+        float slotWidth = totalWidth / 5f;
+        float sliderWidth = Math.max(48f, slotWidth - 8f);
+
+        glassSlider.getLayoutParams().width = (int) sliderWidth;
+        glassSlider.requestLayout();
+
+        float targetX = index * slotWidth + (slotWidth - sliderWidth) / 2f;
+        if (animate) {
+            glassSlider.animate()
+                    .translationX(targetX)
+                    .scaleY(1.06f)
+                    .setDuration(240)
+                    .setInterpolator(new OvershootInterpolator(1.1f))
+                    .withEndAction(() -> glassSlider.animate().scaleY(1.0f).setDuration(120).start())
+                    .start();
+        } else {
+            glassSlider.setTranslationX(targetX);
         }
     }
 
@@ -142,6 +135,7 @@ public class FloatingGlassService extends Service {
             }
         }
         floatingView = null;
+        glassSlider = null;
         isAdded = false;
     }
 
