@@ -2,34 +2,46 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/floating_container"
     android:layout_width="wrap_content"
-    android:layout_height="38dp"
+    android:layout_height="40dp"
     android:background="@drawable/bg_liquid_glass"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp"
-    android:elevation="8dp">
+    android:paddingLeft="12dp"
+    android:paddingRight="8dp"
+    android:elevation="12dp">
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@android:drawable/presence_online" />
 
     <TextView
         android:id="@+id/tv_glass_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Liquid Glass"
-        android:textColor="#111827"
+        android:textColor="#0B132B"
         android:textSize="12sp"
         android:textStyle="bold"
+        android:shadowColor="#CCFFFFFF"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2"
         android:paddingEnd="8dp" />
 
     <Button
         android:id="@+id/btn_close_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="28dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
         android:minWidth="0dp"
         android:minHeight="0dp"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
-        android:text="X"
+        android:padding="0dp"
+        android:background="@android:color/transparent"
+        android:text="✕"
         android:textAllCaps="false"
-        android:textSize="11sp" />
+        android:textColor="#0B132B"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
 </LinearLayout>
