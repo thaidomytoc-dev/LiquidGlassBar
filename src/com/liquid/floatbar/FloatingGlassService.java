@@ -1,135 +1,87 @@
 package com.liquid.floatbar;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.Button;
 
 public class FloatingGlassService extends Service {
 
-    private static final String CHANNEL_ID = "liquid_floatbar_channel";
-    private static final int NOTIFICATION_ID = 101;
-
     private WindowManager windowManager;
     private View floatingView;
-    private WindowManager.LayoutParams layoutParams;
-
-    private int initialX;
-    private int initialY;
-    private float initialTouchX;
-    private float initialTouchY;
+    private WindowManager.LayoutParams params;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        startForegroundServiceNotification();
-        createFloatingGlassBar();
-    }
-
-    private void startForegroundServiceNotification() {
-        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager != null) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Liquid Glass Bar",
-                    NotificationManager.IMPORTANCE_LOW
-            );
-            manager.createNotificationChannel(channel);
-        }
-
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new Notification.Builder(this, CHANNEL_ID)
-                : new Notification.Builder(this);
-
-        Notification notification = builder
-                .setContentTitle("Thanh kinh lo lung dang bat")
-                .setContentText("Cham va keo de di chuyen")
-                .setSmallIcon(android.R.drawable.ic_menu_compass)
-                .build();
-
-        startForeground(NOTIFICATION_ID, notification);
-    }
-
-    private void createFloatingGlassBar() {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        if (windowManager == null) return;
+        floatingView = LayoutInflater.from(this).inflate(R.layout.layout_liquid_glass, null);
 
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER);
-        bar.setPadding(36, 18, 36, 18);
-
-        GradientDrawable glassDrawable = new GradientDrawable();
-        glassDrawable.setColor(Color.parseColor("#66FFFFFF"));
-        glassDrawable.setCornerRadius(60f);
-        glassDrawable.setStroke(3, Color.parseColor("#CCFFFFFF"));
-        bar.setBackground(glassDrawable);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            bar.setElevation(12f);
-        }
-
-        TextView label = new TextView(this);
-        label.setText("Liquid Glass");
-        label.setTextColor(Color.parseColor("#111827"));
-        label.setTextSize(14f);
-        bar.addView(label);
-
-        int overlayType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        int layoutType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
-        layoutParams = new WindowManager.LayoutParams(
+        params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                overlayType,
+                layoutType,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT
         );
-        layoutParams.gravity = Gravity.TOP | Gravity.START;
-        layoutParams.x = 100;
-        layoutParams.y = 300;
 
-        bar.setOnTouchListener((v, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    initialX = layoutParams.x;
-                    initialY = layoutParams.y;
-                    initialTouchX = event.getRawX();
-                    initialTouchY = event.getRawY();
-                    return true;
+        // Đặt ở sát mép dưới màn hình (vùng thanh điều hướng dưới)
+        params.gravity = Gravity.BOTTOM | Gravity.START;
+        params.x = 60;
+        params.y = 140;
 
-                case MotionEvent.ACTION_MOVE:
-                    layoutParams.x = initialX + (int) (event.getRawX() - initialTouchX);
-                    layoutParams.y = initialY + (int) (event.getRawY() - initialTouchY);
-                    if (windowManager != null && floatingView != null) {
-                        windowManager.updateViewLayout(floatingView, layoutParams);
-                    }
-                    return true;
+        // Cho phép kéo ngang/dọc bằng tay
+        floatingView.setOnTouchListener(new View.OnTouchListener() {
+            private int initialX;
+            private int initialY;
+            private float initialTouchX;
+            private float initialTouchY;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        initialX = params.x;
+                        initialY = params.y;
+                        initialTouchX = event.getRawX();
+                        initialTouchY = event.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        int dx = (int) (event.getRawX() - initialTouchX);
+                        int dy = (int) (event.getRawY() - initialTouchY);
+                        params.x = Math.max(0, initialX + dx);
+                        // Gravity.BOTTOM nên kéo lên trên thì y tăng
+                        params.y = Math.max(0, initialY - dy);
+                        windowManager.updateViewLayout(floatingView, params);
+                        return true;
+                }
+                return false;
             }
-            return false;
         });
 
-        floatingView = bar;
-        windowManager.addView(floatingView, layoutParams);
+        Button btnClose = floatingView.findViewById(R.id.btn_close_bar);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> stopSelf());
+        }
+
+        windowManager.addView(floatingView, params);
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (windowManager != null && floatingView != null) {
+        if (floatingView != null && windowManager != null) {
             windowManager.removeView(floatingView);
             floatingView = null;
         }
@@ -140,3 +92,4 @@ public class FloatingGlassService extends Service {
         return null;
     }
 }
+
