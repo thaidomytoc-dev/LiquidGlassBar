@@ -3,8 +3,10 @@ package com.liquid.floatbar;
 import android.app.Service;
 import android.content.Intent;
 import android.graphics.PixelFormat;
+import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -12,18 +14,33 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 
-import com.liquid.floatbar.R;
-
 public class FloatingGlassService extends Service {
 
     private WindowManager windowManager;
     private View floatingView;
     private WindowManager.LayoutParams params;
+    private boolean isAdded = false;
 
     @Override
     public void onCreate() {
         super.onCreate();
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (windowManager == null) {
+            stopSelf();
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+            Intent intent = new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())
+            );
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            stopSelf();
+            return;
+        }
+
         floatingView = LayoutInflater.from(this).inflate(R.layout.layout_liquid_glass, null);
 
         int layoutType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -50,7 +67,7 @@ public class FloatingGlassService extends Service {
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
+                switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         initialX = params.x;
                         initialY = params.y;
@@ -62,7 +79,9 @@ public class FloatingGlassService extends Service {
                         int dy = (int) (event.getRawY() - initialTouchY);
                         params.x = Math.max(0, initialX + dx);
                         params.y = Math.max(0, initialY - dy);
-                        windowManager.updateViewLayout(floatingView, params);
+                        if (isAdded && floatingView != null) {
+                            windowManager.updateViewLayout(floatingView, params);
+                        }
                         return true;
                 }
                 return false;
@@ -74,16 +93,31 @@ public class FloatingGlassService extends Service {
             btnClose.setOnClickListener(v -> stopSelf());
         }
 
-        windowManager.addView(floatingView, params);
+        try {
+            windowManager.addView(floatingView, params);
+            isAdded = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            stopSelf();
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (floatingView != null && windowManager != null) {
-            windowManager.removeView(floatingView);
-            floatingView = null;
+        if (isAdded && floatingView != null && windowManager != null) {
+            try {
+                windowManager.removeView(floatingView);
+            } catch (Exception ignored) {
+            }
         }
+        floatingView = null;
+        isAdded = false;
     }
 
     @Override
@@ -91,4 +125,3 @@ public class FloatingGlassService extends Service {
         return null;
     }
 }
-
