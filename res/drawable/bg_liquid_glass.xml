@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lớp bóng mờ & ánh kính chuyển sắc -->
+    <!-- Thanh kính nền dài trải ngang -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#99FFFFFF"
-                android:centerColor="#4DEAF8FF"
-                android:endColor="#33A8D8FF" />
-            <corners android:radius="30dp" />
+                android:startColor="#B3FFFFFF"
+                android:centerColor="#73E6F7FF"
+                android:endColor="#66BCE8FF" />
+            <corners android:radius="26dp" />
             <stroke
                 android:width="1.5dp"
-                android:color="#E6FFFFFF" />
+                android:color="#F2FFFFFF" />
         </shape>
     </item>
 
-    <!-- Lớp ánh sáng phản chiếu nhẹ ở nửa trên -->
+    <!-- Ánh sáng phản chiếu nhẹ phía trên -->
     <item
-        android:bottom="16dp"
+        android:bottom="24dp"
         android:left="2dp"
         android:right="2dp"
         android:top="1dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#73FFFFFF"
+                android:startColor="#80FFFFFF"
                 android:endColor="#00FFFFFF" />
             <corners
-                android:topLeftRadius="28dp"
-                android:topRightRadius="28dp"
-                android:bottomLeftRadius="12dp"
-                android:bottomRightRadius="12dp" />
+                android:topLeftRadius="25dp"
+                android:topRightRadius="25dp"
+                android:bottomLeftRadius="10dp"
+                android:bottomRightRadius="10dp" />
         </shape>
     </item>
 
