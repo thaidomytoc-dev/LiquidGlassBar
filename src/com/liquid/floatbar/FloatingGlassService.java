@@ -24,6 +24,15 @@ public class FloatingGlassService extends Service {
     private View glassSlider;
     private WindowManager.LayoutParams params;
     private boolean isAdded = false;
+    private int currentIndex = 4;
+
+    private final int[] tabIds = {
+            R.id.tab_home,
+            R.id.tab_shop,
+            R.id.tab_plus,
+            R.id.tab_inbox,
+            R.id.tab_profile
+    };
 
     @Override
     public void onCreate() {
@@ -52,23 +61,31 @@ public class FloatingGlassService extends Service {
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
+        int barHeightPx = dpToPx(56);
+
         params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                barHeightPx,
                 layoutType,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
         );
 
         params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         params.x = 0;
-        params.y = 12;
+        params.y = dpToPx(10);
 
-        bindTab(floatingView.findViewById(R.id.tab_home), 0);
-        bindTab(floatingView.findViewById(R.id.tab_shop), 1);
-        bindTab(floatingView.findViewById(R.id.tab_plus), 2);
-        bindTab(floatingView.findViewById(R.id.tab_inbox), 3);
-        bindTab(floatingView.findViewById(R.id.tab_profile), 4);
+        for (int i = 0; i < tabIds.length; i++) {
+            final int targetIdx = i;
+            TextView tab = floatingView.findViewById(tabIds[i]);
+            if (tab != null) {
+                tab.setOnClickListener(v -> {
+                    currentIndex = targetIdx;
+                    slideToIndex(targetIdx, true);
+                });
+            }
+        }
 
         Button btnClose = floatingView.findViewById(R.id.btn_close_bar);
         if (btnClose != null) {
@@ -78,46 +95,51 @@ public class FloatingGlassService extends Service {
         try {
             windowManager.addView(floatingView, params);
             isAdded = true;
-            floatingView.post(() -> slideToIndex(4, false));
+            floatingView.post(() -> slideToIndex(currentIndex, false));
         } catch (Exception e) {
             e.printStackTrace();
             stopSelf();
         }
     }
 
-    private void bindTab(TextView tab, int index) {
-        if (tab == null) {
-            return;
-        }
-        tab.setOnClickListener(v -> slideToIndex(index, true));
-    }
-
     private void slideToIndex(int index, boolean animate) {
         if (floatingView == null || glassSlider == null) {
             return;
         }
-        int totalWidth = floatingView.getWidth() - floatingView.getPaddingLeft() - floatingView.getPaddingRight();
-        if (totalWidth <= 0) {
+        TextView targetTab = floatingView.findViewById(tabIds[index]);
+        if (targetTab == null || targetTab.getWidth() <= 0) {
             return;
         }
-        float slotWidth = totalWidth / 5f;
-        float sliderWidth = Math.max(48f, slotWidth - 8f);
 
-        glassSlider.getLayoutParams().width = (int) sliderWidth;
-        glassSlider.requestLayout();
+        float targetCenterX = targetTab.getLeft() + targetTab.getWidth() / 2f;
+        int pillWidth = Math.max(dpToPx(44), targetTab.getWidth() - dpToPx(6));
 
-        float targetX = index * slotWidth + (slotWidth - sliderWidth) / 2f;
+        if (glassSlider.getLayoutParams().width != pillWidth) {
+            glassSlider.getLayoutParams().width = pillWidth;
+            glassSlider.setLayoutParams(glassSlider.getLayoutParams());
+        }
+
+        float desiredTranslationX = targetCenterX - (pillWidth / 2f) - glassSlider.getLeft();
         if (animate) {
             glassSlider.animate()
-                    .translationX(targetX)
-                    .scaleY(1.06f)
-                    .setDuration(240)
-                    .setInterpolator(new OvershootInterpolator(1.1f))
-                    .withEndAction(() -> glassSlider.animate().scaleY(1.0f).setDuration(120).start())
+                    .translationX(desiredTranslationX)
+                    .scaleX(1.06f)
+                    .scaleY(1.05f)
+                    .setDuration(220)
+                    .setInterpolator(new OvershootInterpolator(1.05f))
+                    .withEndAction(() -> glassSlider.animate()
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .setDuration(110)
+                            .start())
                     .start();
         } else {
-            glassSlider.setTranslationX(targetX);
+            glassSlider.setTranslationX(desiredTranslationX);
         }
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     @Override
