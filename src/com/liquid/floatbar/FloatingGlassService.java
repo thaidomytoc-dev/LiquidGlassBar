@@ -23,11 +23,22 @@ import com.liquid.floatbar.R;
 
 public class FloatingGlassService extends Service {
 
+    // Chỉnh 2 số này nếu điểm chạm lệch trái/phải hoặc cao/thấp so với nút TikTok
+    private static final int NAV_BOTTOM_OFFSET_DP = 28;
+    private static final float[] TAB_X_RATIOS = {
+            0.10f, // Nút 1 (Home / Trang chủ)
+            0.30f, // Nút 2 (Shop / Bạn bè)
+            0.50f, // Nút 3 (+ / Đăng tải)
+            0.70f, // Nút 4 (Inbox / Hộp thư)
+            0.90f  // Nút 5 (Profile / Hồ sơ)
+    };
+
     private WindowManager windowManager;
     private View floatingView;
     private View glassSlider;
     private WindowManager.LayoutParams params;
     private boolean isAdded = false;
+    private boolean isDispatchingTap = false;
     private int currentIndex = 4;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -88,6 +99,9 @@ public class FloatingGlassService extends Service {
             TextView tab = floatingView.findViewById(tabIds[i]);
             if (tab != null) {
                 tab.setOnClickListener(v -> {
+                    if (isDispatchingTap) {
+                        return;
+                    }
                     currentIndex = targetIdx;
                     slideToIndex(targetIdx, true);
                     triggerAutoTapForIndex(targetIdx);
@@ -97,7 +111,10 @@ public class FloatingGlassService extends Service {
 
         Button btnClose = floatingView.findViewById(R.id.btn_close_bar);
         if (btnClose != null) {
-            btnClose.setOnClickListener(v -> stopSelf());
+            btnClose.setOnClickListener(v -> {
+                handler.removeCallbacksAndMessages(null);
+                stopSelf();
+            });
         }
 
         try {
@@ -120,27 +137,35 @@ public class FloatingGlassService extends Service {
             return;
         }
 
-        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        isDispatchingTap = true;
+        handler.removeCallbacks(restoreBarRunnable);
+
+        DisplayMetrics metrics = new DisplayMetrics();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            windowManager.getDefaultDisplay().getRealMetrics(metrics);
+        } else {
+            metrics = getResources().getDisplayMetrics();
+        }
+
         int screenW = metrics.widthPixels;
         int screenH = metrics.heightPixels;
 
-        // Chia 5 cột ngang (0..4) và đặt điểm chạm ở vùng thanh điều hướng dưới
-        float colWidth = screenW / 5f;
-        float tapX = (index + 0.5f) * colWidth;
-        float tapY = screenH - dpToPx(36);
+        float ratioX = (index >= 0 && index < TAB_X_RATIOS.length) ? TAB_X_RATIOS[index] : 0.90f;
+        float tapX = screenW * ratioX;
+        float tapY = screenH - dpToPx(NAV_BOTTOM_OFFSET_DP);
 
-        handler.removeCallbacks(restoreBarRunnable);
         if (floatingView != null) {
             floatingView.setVisibility(View.INVISIBLE);
         }
 
         handler.postDelayed(() -> {
             GlassClickAccessibilityService.dispatchTapAt(tapX, tapY);
-            handler.postDelayed(restoreBarRunnable, 900);
-        }, 120);
+            handler.postDelayed(restoreBarRunnable, 1500);
+        }, 200);
     }
 
     private void showBarAgain() {
+        isDispatchingTap = false;
         if (floatingView != null && isAdded) {
             floatingView.setVisibility(View.VISIBLE);
             floatingView.setAlpha(1f);
@@ -196,7 +221,8 @@ public class FloatingGlassService extends Service {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(restoreBarRunnable);
+        isDispatchingTap = false;
+        handler.removeCallbacksAndMessages(null);
         super.onDestroy();
         if (isAdded && floatingView != null && windowManager != null) {
             try {
