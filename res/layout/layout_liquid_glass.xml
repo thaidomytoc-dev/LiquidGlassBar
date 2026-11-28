@@ -2,10 +2,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/floating_container"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
+    android:layout_height="38dp"
     android:background="@drawable/bg_liquid_glass"
     android:gravity="center_vertical"
     android:orientation="horizontal"
+    android:paddingLeft="10dp"
+    android:paddingRight="10dp"
     android:elevation="8dp">
 
     <TextView
@@ -14,19 +16,20 @@
         android:layout_height="wrap_content"
         android:text="Liquid Glass"
         android:textColor="#111827"
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textStyle="bold"
-        android:paddingEnd="10dp" />
+        android:paddingEnd="8dp" />
 
     <Button
         android:id="@+id/btn_close_bar"
         android:layout_width="wrap_content"
-        android:layout_height="34dp"
+        android:layout_height="28dp"
         android:minWidth="0dp"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
-        android:text="Close"
+        android:minHeight="0dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:text="X"
         android:textAllCaps="false"
-        android:textSize="12sp" />
+        android:textSize="11sp" />
 
 </LinearLayout>
