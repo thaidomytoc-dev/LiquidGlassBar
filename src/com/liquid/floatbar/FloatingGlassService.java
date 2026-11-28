@@ -14,6 +14,8 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 
+import com.liquid.floatbar.R;
+
 public class FloatingGlassService extends Service {
 
     private WindowManager windowManager;
