@@ -26,12 +26,12 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.parseColor("#10141D"));
 
         Button btn = new Button(this);
-        btn.setText("Bat Thanh Kinh Lo Lung");
+        btn.setText("Bật Thanh Kính Lơ Lửng");
         btn.setTextColor(Color.WHITE);
         btn.setPadding(48, 28, 48, 28);
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#2B6CB0"));
+        bg.setColor(Color.parseColor("#2B6CBD"));
         bg.setCornerRadius(40f);
         btn.setBackground(bg);
 
@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + getPackageName())
                 );
-                Toast.makeText(this, "Hay bat quyen Hien thi tren ung dung khac", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Hãy bật quyền Hiển thị trên ứng dụng khác", Toast.LENGTH_SHORT).show();
                 startActivityForResult(intent, REQUEST_OVERLAY_PERMISSION);
             } else {
                 startFloatingService();
@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
             if (canDrawOverlays()) {
                 startFloatingService();
             } else {
-                Toast.makeText(this, "Chua cap quyen hien thi tren ung dung khac", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Chưa cấp quyền hiển thị trên ứng dụng khác", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -85,9 +85,9 @@ public class MainActivity extends Activity {
             } else {
                 startService(serviceIntent);
             }
-            finish();
+            Toast.makeText(this, "Đã bật thanh nổi", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(this, "Loi bat service: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Lỗi bật service: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 }
