@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiquidGlassBar</string>
+    <string name="accessibility_service_description">Cho phép thanh nổi Liquid Glass thực hiện thao tác chạm tự động theo vị trí mục được chọn.</string>
+</resources>
