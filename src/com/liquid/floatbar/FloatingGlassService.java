@@ -12,6 +12,8 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 
+import com.liquid.floatbar.R;
+
 public class FloatingGlassService extends Service {
 
     private WindowManager windowManager;
@@ -36,12 +38,10 @@ public class FloatingGlassService extends Service {
                 PixelFormat.TRANSLUCENT
         );
 
-        // Đặt ở sát mép dưới màn hình (vùng thanh điều hướng dưới)
         params.gravity = Gravity.BOTTOM | Gravity.START;
         params.x = 60;
         params.y = 140;
 
-        // Cho phép kéo ngang/dọc bằng tay
         floatingView.setOnTouchListener(new View.OnTouchListener() {
             private int initialX;
             private int initialY;
@@ -61,7 +61,6 @@ public class FloatingGlassService extends Service {
                         int dx = (int) (event.getRawX() - initialTouchX);
                         int dy = (int) (event.getRawY() - initialTouchY);
                         params.x = Math.max(0, initialX + dx);
-                        // Gravity.BOTTOM nên kéo lên trên thì y tăng
                         params.y = Math.max(0, initialY - dy);
                         windowManager.updateViewLayout(floatingView, params);
                         return true;
